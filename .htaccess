@@ -48,3 +48,10 @@ AddDefaultCharset UTF-8
 <IfModule mod_brotli.c>
     AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
 </IfModule>
+
+# Correct video MIME types (important for iOS Safari)
+<IfModule mod_mime.c>
+    AddType video/mp4 .mp4
+    AddType video/webm .webm
+    AddType video/quicktime .mov
+</IfModule>

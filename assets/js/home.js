@@ -4,7 +4,7 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Home-only loading overlay
+  // Home-only loading overlay — wait for first hero video on iOS so reveal matches playback
   (function setupHomeLoader() {
     var loader = document.getElementById('tlHomeLoader');
     if (!loader) return;
@@ -21,15 +21,28 @@
       }, 500);
     }
 
-    var maxWait = reduceMotion ? 200 : 2800;
+    var firstVideo = document.querySelector('#tlHeroCarousel .carousel-item.active video.tl-hero-slide-video');
+    var maxWait = reduceMotion ? 200 : (firstVideo ? 4500 : 2800);
     window.setTimeout(finish, maxWait);
 
-    if (document.readyState === 'complete') {
-      window.setTimeout(finish, reduceMotion ? 0 : 180);
+    function finishSoon() {
+      window.setTimeout(finish, reduceMotion ? 0 : 120);
+    }
+
+    if (firstVideo) {
+      prepareHeroVideo(firstVideo);
+      if (firstVideo.readyState >= 2 || (firstVideo.currentTime > 0 && !firstVideo.paused)) {
+        finishSoon();
+      } else {
+        ['loadeddata', 'canplay', 'playing'].forEach(function (evt) {
+          firstVideo.addEventListener(evt, finishSoon, { once: true });
+        });
+      }
+      firstVideo.play().then(finishSoon).catch(function () { /* loader still ends on maxWait */ });
+    } else if (document.readyState === 'complete') {
+      finishSoon();
     } else {
-      window.addEventListener('load', function () {
-        window.setTimeout(finish, reduceMotion ? 0 : 180);
-      }, { once: true });
+      window.addEventListener('load', finishSoon, { once: true });
     }
   })();
 
@@ -43,22 +56,49 @@
     });
   }
 
+  function prepareHeroVideo(video) {
+    if (!video) return video;
+    try {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+    } catch (e) {}
+    return video;
+  }
+
   function ensureVideoSource(video) {
     if (!video) return null;
+    prepareHeroVideo(video);
     var src = video.getAttribute('data-tl-video-src');
     if (!src) return video;
-    var type = video.getAttribute('data-tl-video-type') || (/\.webm$/i.test(src) ? 'video/webm' : 'video/mp4');
-    var source = video.querySelector('source');
-    if (!source) {
-      source = document.createElement('source');
-      video.appendChild(source);
-    }
-    if (source.getAttribute('src') !== src) {
-      source.setAttribute('src', src);
-      source.setAttribute('type', type);
-      video.load();
+    // iOS prefers src on the video element itself
+    if (!video.getAttribute('src') || video.getAttribute('src') !== src) {
+      video.setAttribute('src', src);
+      try { video.load(); } catch (e) {}
     }
     return video;
+  }
+
+  function playHeroVideo(video) {
+    prepareHeroVideo(video);
+    var p = video.play();
+    if (p && typeof p.catch === 'function') {
+      return p.catch(function () {
+        // Retry once after a tick (common iOS race)
+        return new Promise(function (resolve) {
+          window.setTimeout(function () {
+            prepareHeroVideo(video);
+            var retry = video.play();
+            if (retry && typeof retry.then === 'function') retry.then(resolve).catch(function () { resolve(); });
+            else resolve();
+          }, 120);
+        });
+      });
+    }
+    return Promise.resolve();
   }
 
   // Prefetch next hero stills after first paint
@@ -196,11 +236,13 @@
       function beginClip() {
         if (started) return;
         started = true;
-        try { video.currentTime = 0; } catch (e) {}
-        var playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(function () { scheduleNext(clipMs); });
+        // Avoid seeking before metadata on iOS — only reset when safe
+        if (video.readyState >= 1) {
+          try { video.currentTime = 0; } catch (e) {}
         }
+        playHeroVideo(video).then(function () {
+          /* playing or failed silently */
+        });
 
         watchedVideo = video;
         timeHandler = function () {
@@ -227,10 +269,20 @@
       } else {
         video.addEventListener('loadeddata', beginClip, { once: true });
         video.addEventListener('canplay', beginClip, { once: true });
+        // iOS often needs an immediate play attempt to start buffering
+        playHeroVideo(video).then(function () {
+          if (video.readyState >= 2) beginClip();
+        });
         // Safety if media never becomes ready
         scheduleNext(clipMs + 800);
       }
     }
+
+    // Re-attempt active hero video after first user gesture (iOS policy)
+    document.addEventListener('touchstart', function iosHeroUnlock() {
+      var activeVideo = hero.querySelector('.carousel-item.active video.tl-hero-slide-video');
+      if (activeVideo && activeVideo.paused) playHeroVideo(activeVideo);
+    }, { once: true, passive: true });
 
     // Prefetch upcoming video sources so swaps feel instant
     window.setTimeout(function () {

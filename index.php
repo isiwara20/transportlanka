@@ -219,16 +219,21 @@ $heroClipSeconds = 7;
         <div class="carousel-item <?= $idx === 0 ? 'active' : '' ?>" data-tl-slide-type="<?= $isVideo ? 'video' : 'image' ?>">
             <div class="tl-hero-slide">
                 <?php if ($isVideo): ?>
-                <video class="tl-hero-slide-media tl-hero-slide-video"
-                       muted playsinline
-                       preload="<?= $idx === 0 ? 'auto' : 'none' ?>"
-                       <?= $posterPath !== '' ? 'poster="' . e(url($posterPath)) . '"' : '' ?>
-                       data-tl-video-src="<?= e($mediaUrl) ?>"
-                       data-tl-video-type="<?= e($videoType) ?>">
-                    <?php if ($idx === 0 && $mediaUrl !== ''): ?>
-                    <source src="<?= e($mediaUrl) ?>" type="<?= e($videoType) ?>">
-                    <?php endif; ?>
-                </video>
+                <?php
+                    // iOS Safari: muted + playsinline + src on <video> (not only <source>) for reliable autoplay.
+                    $videoAttrs = 'class="tl-hero-slide-media tl-hero-slide-video"'
+                        . ' muted defaultMuted playsinline webkit-playsinline'
+                        . ' preload="' . ($idx === 0 ? 'auto' : 'metadata') . '"'
+                        . ' data-tl-video-src="' . e($mediaUrl) . '"'
+                        . ' data-tl-video-type="' . e($videoType) . '"';
+                    if ($posterPath !== '') {
+                        $videoAttrs .= ' poster="' . e(url($posterPath)) . '"';
+                    }
+                    if ($idx === 0 && $mediaUrl !== '') {
+                        $videoAttrs .= ' src="' . e($mediaUrl) . '" autoplay';
+                    }
+                ?>
+                <video <?= $videoAttrs ?>></video>
                 <?php elseif ($idx === 0): ?>
                 <div class="tl-hero-slide-media tl-hero-slide-bg" style="background-image:url('<?= e($mediaUrl) ?>');"></div>
                 <?php else: ?>
@@ -270,6 +275,47 @@ $heroClipSeconds = 7;
     </button>
     <?php endif; ?>
 </div>
+<?php if ($heroHasVideo): ?>
+<script>
+/* Immediate iOS/Safari hero kickstart — must not wait for deferred home.js */
+(function () {
+  var v = document.querySelector('#tlHeroCarousel .carousel-item.active video.tl-hero-slide-video');
+  if (!v) return;
+  var src = v.getAttribute('src') || v.getAttribute('data-tl-video-src') || '';
+  try {
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    if (src && v.getAttribute('src') !== src) {
+      v.setAttribute('src', src);
+      v.load();
+    }
+  } catch (e) {}
+  function tryPlay() {
+    try {
+      v.muted = true;
+      v.playsInline = true;
+    } catch (e) {}
+    var p = v.play();
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+  }
+  tryPlay();
+  ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(function (evt) {
+    v.addEventListener(evt, tryPlay, { once: true });
+  });
+  document.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && v.paused) tryPlay();
+  });
+  window.addEventListener('pageshow', function (ev) {
+    if (ev.persisted || v.paused) tryPlay();
+  });
+})();
+</script>
+<?php endif; ?>
 
 <!-- SEARCH DOCK -->
 <div class="container tl-home-search-wrap">
@@ -485,7 +531,7 @@ $heroClipSeconds = 7;
         </div>
 
         <?php if ($featuredVehicles): ?>
-        <div id="tlFeaturedCarousel" class="carousel slide d-md-none tl-mobile-swap" data-bs-ride="false" data-bs-touch="true" data-bs-interval="false">
+        <div id="tlFeaturedCarousel" class="carousel slide carousel-fade d-md-none tl-mobile-swap" data-bs-ride="false" data-bs-touch="true" data-bs-interval="false">
             <div class="carousel-inner">
                 <?php foreach ($featuredVehicles as $i => $v): ?>
                 <div class="carousel-item <?= $i === 0 ? 'active' : '' ?>">
@@ -613,7 +659,7 @@ $heroClipSeconds = 7;
         <?php if (!$routes): ?>
         <div class="tl-card p-4 text-center text-muted">No live shuttles right now. <a href="<?= e(url('shared-routes.php')) ?>">Browse the seat marketplace</a>.</div>
         <?php else: ?>
-        <div id="tlMarketCarousel" class="carousel slide d-md-none tl-mobile-swap" data-bs-ride="false" data-bs-touch="true" data-bs-interval="false">
+        <div id="tlMarketCarousel" class="carousel slide carousel-fade d-md-none tl-mobile-swap" data-bs-ride="false" data-bs-touch="true" data-bs-interval="false">
             <div class="carousel-inner">
                 <?php foreach ($routes as $i => $rt): ?>
                 <div class="carousel-item <?= $i === 0 ? 'active' : '' ?>">
