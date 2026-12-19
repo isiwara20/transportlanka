@@ -7,6 +7,21 @@ function current_lang(): string
     return in_array($lang, ['en', 'si', 'ta'], true) ? $lang : 'en';
 }
 
+function tl_expire_cookie(string $name, string $domain = ''): void
+{
+    $opts = [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'httponly' => false,
+        'samesite' => 'Lax',
+    ];
+    if ($domain !== '') {
+        $opts['domain'] = $domain;
+    }
+    setcookie($name, '', $opts);
+}
+
 function handle_lang_switch(): void
 {
     if (!empty($_GET['lang']) && in_array($_GET['lang'], ['en', 'si', 'ta'], true)) {
@@ -19,15 +34,21 @@ function handle_lang_switch(): void
             'httponly' => false,
             'samesite' => 'Lax',
         ]);
+
+        $host = preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
+        $canDomain = $host !== ''
+            && str_contains($host, '.')
+            && filter_var($host, FILTER_VALIDATE_IP) === false
+            && strcasecmp($host, 'localhost') !== 0;
+
         // Drive Google Translate full-page mode (source English → target lang)
         if ($lang === 'en') {
-            setcookie('googtrans', '', [
-                'expires' => time() - 3600,
-                'path' => '/',
-                'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
-                'httponly' => false,
-                'samesite' => 'Lax',
-            ]);
+            // Clear every common googtrans shape — domain leftovers block SI/TA → EN on mobile
+            tl_expire_cookie('googtrans');
+            if ($canDomain) {
+                tl_expire_cookie('googtrans', $host);
+                tl_expire_cookie('googtrans', '.' . $host);
+            }
         } else {
             setcookie('googtrans', '/en/' . $lang, [
                 'expires' => time() + 86400 * 365,

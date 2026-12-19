@@ -125,8 +125,10 @@
 <?php if (!empty($extraJs) && is_array($extraJs)): foreach ($extraJs as $jsFile): ?>
 <script defer src="<?= e(asset($jsFile)) ?>"></script>
 <?php endforeach; endif; ?>
+<?php if (in_array(current_lang(), ['si', 'ta'], true)): ?>
 <script>
 (function () {
+  /* Only load GT for SI/TA. Loading it on EN re-applies a leftover googtrans cookie (SI/TA→EN break on mobile). */
   var loaded = false;
   function loadGoogleTranslate() {
     if (loaded) return;
@@ -138,9 +140,9 @@
   }
   var boot = function () {
     if ('requestIdleCallback' in window) {
-      requestIdleCallback(function () { setTimeout(loadGoogleTranslate, 1200); }, { timeout: 4000 });
+      requestIdleCallback(function () { setTimeout(loadGoogleTranslate, 800); }, { timeout: 2500 });
     } else {
-      setTimeout(loadGoogleTranslate, 1800);
+      setTimeout(loadGoogleTranslate, 1000);
     }
   };
   ['scroll', 'click', 'keydown', 'touchstart'].forEach(function (evt) {
@@ -150,5 +152,6 @@
   else window.addEventListener('load', boot, { once: true });
 })();
 </script>
+<?php endif; ?>
 </body>
 </html>
