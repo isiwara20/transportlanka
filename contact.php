@@ -26,8 +26,8 @@ require __DIR__ . '/includes/header.php';
                 <p class="text-muted small">24/7 Operations &amp; Fleet Support across Sri Lanka.</p>
                 <div class="d-grid gap-3 small mt-4">
                     <div><i class="fa-solid fa-location-dot text-info me-2"></i>Level 14, World Trade Center, Colombo 01</div>
-                    <div><i class="fa-solid fa-phone text-info me-2"></i>+94 11 234 5678 / +94 77 100 0001</div>
-                    <div><i class="fa-solid fa-envelope text-info me-2"></i>support@transportlanka.com</div>
+                    <div><i class="fa-solid fa-phone text-info me-2"></i><a href="<?= e(site_phone_tel()) ?>"><?= e(site_phone_display()) ?></a></div>
+                    <div><i class="fa-solid fa-envelope text-info me-2"></i><?= e(get_setting('support_email', 'support@transportlanka.com')) ?></div>
                 </div>
             </div>
         </div>

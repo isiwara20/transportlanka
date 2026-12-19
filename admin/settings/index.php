@@ -5,6 +5,8 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 $u = require_permission('admin.dashboard');
 $pdo = db();
 
+ensure_site_contact_settings();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
     $act = $_POST['action'] ?? '';
@@ -20,10 +22,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash_set('success', 'Multilingual translation saved.');
     } elseif ($act === 'save_settings') {
         require_permission('settings.manage');
-        foreach ($_POST['settings'] as $k => $v) {
-            $pdo->prepare('UPDATE system_settings SET setting_value = ? WHERE setting_key = ?')->execute([trim((string)$v), $k]);
+        foreach (($_POST['settings'] ?? []) as $k => $v) {
+            $key = (string)$k;
+            $grp = $pdo->prepare('SELECT setting_group FROM system_settings WHERE setting_key = ? LIMIT 1');
+            $grp->execute([$key]);
+            $group = (string)($grp->fetchColumn() ?: 'general');
+            set_setting($key, trim((string)$v), $group);
         }
         flash_set('success', 'System settings updated.');
+    } elseif ($act === 'save_contact_social') {
+        require_permission('settings.manage');
+        set_setting('support_hotline', trim((string)($_POST['support_hotline'] ?? '')), 'contact');
+        set_setting('support_email', trim((string)($_POST['support_email'] ?? '')), 'contact');
+        set_setting('social_facebook', trim((string)($_POST['social_facebook'] ?? '')), 'social');
+        set_setting('social_instagram', trim((string)($_POST['social_instagram'] ?? '')), 'social');
+        set_setting('social_whatsapp', trim((string)($_POST['social_whatsapp'] ?? '')), 'social');
+        set_setting('social_tiktok', trim((string)($_POST['social_tiktok'] ?? '')), 'social');
+        flash_set('success', 'Contact number and social links updated.');
     }
     redirect('admin/settings/');
 }
@@ -39,7 +54,11 @@ if (isset($_GET['download_sql']) && has_permission('settings.manage')) {
 }
 
 $cmsPages = $pdo->query("SELECT * FROM cms_pages ORDER BY id ASC")->fetchAll();
-$settings = $pdo->query("SELECT * FROM system_settings ORDER BY setting_group, setting_key")->fetchAll();
+$contactSocialKeys = ['support_hotline', 'support_email', 'social_facebook', 'social_instagram', 'social_whatsapp', 'social_tiktok'];
+$settings = array_values(array_filter(
+    $pdo->query("SELECT * FROM system_settings ORDER BY setting_group, setting_key")->fetchAll(),
+    static fn(array $row): bool => !in_array((string)$row['setting_key'], $contactSocialKeys, true)
+));
 $translations = $pdo->query("SELECT * FROM translations ORDER BY id DESC LIMIT 20")->fetchAll();
 
 $isPortalPage = true;
@@ -54,6 +73,45 @@ require dirname(__DIR__, 2) . '/includes/header.php';
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="fw-bold mb-0">CMS, Multilingual Content &amp; System Settings</h3>
             <a href="?download_sql=1" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-database me-1"></i>Download SQL Schema</a>
+        </div>
+
+        <div class="tl-card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Contact &amp; Social Media</h5>
+                    <p class="small text-muted mb-0">Footer phone number and social icon links (leave blank to hide an icon).</p>
+                </div>
+            </div>
+            <form method="POST" class="row g-3">
+                <?= csrf_field() ?><input type="hidden" name="action" value="save_contact_social">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Support hotline</label>
+                    <input type="text" name="support_hotline" class="form-control form-control-sm" value="<?= e(get_setting('support_hotline', '+94 775 61 68 69')) ?>" placeholder="+94 775 61 68 69">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Support email</label>
+                    <input type="email" name="support_email" class="form-control form-control-sm" value="<?= e(get_setting('support_email', 'support@transportlanka.com')) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold"><i class="fa-brands fa-facebook-f me-1"></i>Facebook URL</label>
+                    <input type="url" name="social_facebook" class="form-control form-control-sm" value="<?= e(get_setting('social_facebook')) ?>" placeholder="https://facebook.com/...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold"><i class="fa-brands fa-instagram me-1"></i>Instagram URL</label>
+                    <input type="url" name="social_instagram" class="form-control form-control-sm" value="<?= e(get_setting('social_instagram')) ?>" placeholder="https://instagram.com/...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold"><i class="fa-brands fa-whatsapp me-1"></i>WhatsApp link</label>
+                    <input type="url" name="social_whatsapp" class="form-control form-control-sm" value="<?= e(get_setting('social_whatsapp')) ?>" placeholder="https://wa.me/94775616869">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold"><i class="fa-brands fa-tiktok me-1"></i>TikTok URL</label>
+                    <input type="url" name="social_tiktok" class="form-control form-control-sm" value="<?= e(get_setting('social_tiktok')) ?>" placeholder="https://www.tiktok.com/@...">
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-sm btn-tl-teal"><i class="fa-solid fa-floppy-disk me-1"></i>Save contact &amp; social links</button>
+                </div>
+            </form>
         </div>
 
         <div class="row g-4 mb-4">

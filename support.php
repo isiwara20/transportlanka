@@ -24,8 +24,8 @@ $pageTitle = __('nav.support') . ' — ' . APP_NAME;
 require __DIR__ . '/includes/header.php';
 
 $channels = [
-    ['fa-phone', '24/7 roadside', '+94 11 234 5678', 'tel:+94112345678'],
-    ['fa-envelope', 'Email desk', 'support@transportlanka.com', 'mailto:support@transportlanka.com'],
+    ['fa-phone', '24/7 roadside', site_phone_display(), site_phone_tel()],
+    ['fa-envelope', 'Email desk', get_setting('support_email', 'support@transportlanka.com'), 'mailto:' . get_setting('support_email', 'support@transportlanka.com')],
     ['fa-comments', 'FAQ first', 'Common booking answers', url('faq.php')],
 ];
 ?>
@@ -65,7 +65,7 @@ $channels = [
                     <li><i class="fa-solid fa-circle-check"></i>Vehicle / driver incidents</li>
                     <li><i class="fa-solid fa-circle-check"></i>Shared-route seat issues</li>
                 </ul>
-                <p class="tl-support-aside-note mb-0">Urgent roadside emergencies: call <a href="tel:+94112345678">+94 11 234 5678</a> first, then open a ticket.</p>
+                <p class="tl-support-aside-note mb-0">Urgent roadside emergencies: call <a href="<?= e(site_phone_tel()) ?>"><?= e(site_phone_display()) ?></a> first, then open a ticket.</p>
             </aside>
 
             <div class="tl-support-form-card">

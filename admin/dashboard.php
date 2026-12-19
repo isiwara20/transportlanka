@@ -72,10 +72,22 @@ $cards = [
             <div class="tl-dash-actions">
                 <a href="<?= e(url('admin/reports/')) ?>" class="btn btn-light btn-sm"<?= permission_denied_attr('audit.view') ?>><i class="fa-solid fa-file-csv me-1"></i>Reports</a>
                 <a href="<?= e(url('admin/finance/')) ?>" class="btn btn-tl-teal btn-sm"<?= permission_denied_attr('finance.view') ?>><i class="fa-solid fa-coins me-1"></i>Finance</a>
+                <a href="<?= e(url('admin/settings/')) ?>" class="btn btn-outline-light btn-sm"<?= permission_denied_attr('settings.manage') ?>><i class="fa-solid fa-share-nodes me-1"></i>Social links</a>
             </div>
         </header>
 
         <?php require dirname(__DIR__) . '/includes/portal_shortcuts.php'; ?>
+
+        <div class="tl-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <div class="small text-muted fw-semibold">Public contact &amp; social</div>
+                <div class="fw-bold"><?= e(site_phone_display()) ?></div>
+                <div class="small text-muted">Footer icons: Facebook, Instagram, WhatsApp, TikTok</div>
+            </div>
+            <a href="<?= e(url('admin/settings/')) ?>" class="btn btn-sm btn-tl-primary"<?= permission_denied_attr('settings.manage') ?>>
+                <i class="fa-solid fa-pen-to-square me-1"></i>Edit links
+            </a>
+        </div>
 
         <div class="tl-finance-strip">
             <div class="tl-finance-card">

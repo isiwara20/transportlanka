@@ -9,9 +9,11 @@ require_once __DIR__ . '/helpers/pagination.php';
 require_once __DIR__ . '/helpers/mail.php';
 require_once __DIR__ . '/helpers/i18n.php';
 require_once __DIR__ . '/helpers/auth.php';
+require_once __DIR__ . '/helpers/site_contact.php';
 
 start_secure_session();
 handle_lang_switch();
+ensure_site_contact_settings();
 
 // Auto-load services on demand
 spl_autoload_register(function (string $class): void {

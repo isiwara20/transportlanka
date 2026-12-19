@@ -9,19 +9,25 @@
                 </a>
                 <p class="tl-footer-tagline"><?= e(__('site.tagline')) ?> — Sri Lanka’s centralized transportation marketplace for travellers, fleets, hotels, agencies, and enterprises.</p>
             </div>
+            <?php
+            $footerPhone = site_phone_display();
+            $footerTel = site_phone_tel();
+            $footerEmail = get_setting('support_email', 'support@transportlanka.com');
+            $footerSocial = site_social_links();
+            ?>
             <div class="tl-footer-contact">
-                <a href="tel:+94112345678" class="tl-footer-contact-item">
+                <a href="<?= e($footerTel) ?>" class="tl-footer-contact-item">
                     <span class="tl-footer-contact-icon"><i class="fa-solid fa-phone"></i></span>
                     <span>
                         <strong>24/7 Dispatch</strong>
-                        <small>+94 11 234 5678</small>
+                        <small><?= e($footerPhone) ?></small>
                     </span>
                 </a>
-                <a href="mailto:support@transportlanka.com" class="tl-footer-contact-item">
+                <a href="mailto:<?= e($footerEmail) ?>" class="tl-footer-contact-item">
                     <span class="tl-footer-contact-icon"><i class="fa-solid fa-envelope"></i></span>
                     <span>
                         <strong>Support</strong>
-                        <small>support@transportlanka.com</small>
+                        <small><?= e($footerEmail) ?></small>
                     </span>
                 </a>
                 <div class="tl-footer-contact-item">
@@ -33,6 +39,16 @@
                 </div>
             </div>
         </div>
+
+        <?php if ($footerSocial): ?>
+        <div class="tl-footer-social" aria-label="Social media">
+            <?php foreach ($footerSocial as $social): ?>
+            <a class="tl-footer-social-btn" href="<?= e($social['url']) ?>" target="_blank" rel="noopener noreferrer" title="<?= e($social['label']) ?>" aria-label="<?= e($social['label']) ?>">
+                <i class="<?= e($social['icon']) ?>" aria-hidden="true"></i>
+            </a>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
 
         <div class="tl-footer-divider" aria-hidden="true"></div>
 
@@ -93,6 +109,8 @@
     </div>
 </footer>
 
+<?php require __DIR__ . '/site_widgets.php'; ?>
+
 <script>window.TL_BASE = <?= json_encode(rtrim(BASE_URL, '/'), JSON_UNESCAPED_SLASHES) ?>;</script>
 <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -103,6 +121,7 @@
 <script defer src="<?= e(asset('js/google-translate.js')) ?>"></script>
 <script defer src="<?= e(asset('js/app.js')) ?>"></script>
 <script defer src="<?= e(asset('js/location-suggest.js')) ?>"></script>
+<script defer src="<?= e(asset('js/site-widgets.js')) ?>"></script>
 <?php if (!empty($extraJs) && is_array($extraJs)): foreach ($extraJs as $jsFile): ?>
 <script defer src="<?= e(asset($jsFile)) ?>"></script>
 <?php endforeach; endif; ?>
