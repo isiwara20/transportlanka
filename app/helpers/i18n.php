@@ -1,0 +1,84 @@
+<?php
+declare(strict_types=1);
+
+function current_lang(): string
+{
+    $lang = $_SESSION['lang'] ?? $_COOKIE['tl_lang'] ?? 'en';
+    return in_array($lang, ['en', 'si', 'ta'], true) ? $lang : 'en';
+}
+
+function handle_lang_switch(): void
+{
+    if (!empty($_GET['lang']) && in_array($_GET['lang'], ['en', 'si', 'ta'], true)) {
+        $lang = $_GET['lang'];
+        $_SESSION['lang'] = $lang;
+        setcookie('tl_lang', $lang, [
+            'expires' => time() + 86400 * 365,
+            'path' => '/',
+            'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+            'httponly' => false,
+            'samesite' => 'Lax',
+        ]);
+        // Drive Google Translate full-page mode (source English → target lang)
+        if ($lang === 'en') {
+            setcookie('googtrans', '', [
+                'expires' => time() - 3600,
+                'path' => '/',
+                'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                'httponly' => false,
+                'samesite' => 'Lax',
+            ]);
+        } else {
+            setcookie('googtrans', '/en/' . $lang, [
+                'expires' => time() + 86400 * 365,
+                'path' => '/',
+                'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                'httponly' => false,
+                'samesite' => 'Lax',
+            ]);
+        }
+        if (!empty($_SESSION['user_id'])) {
+            try {
+                db()->prepare('UPDATE users SET preferred_lang = ? WHERE id = ?')->execute([$lang, $_SESSION['user_id']]);
+            } catch (Throwable $e) {
+            }
+        }
+    }
+}
+
+function __(string $key, array $replace = []): string
+{
+    static $dicts = [];
+    static $dbOverrides = null;
+
+    // Always serve English source text so Google Translate can translate
+    // the full page into SI/TA without double-translation issues.
+    if (!isset($dicts['en'])) {
+        $file = APP_PATH . '/lang/en.php';
+        $dicts['en'] = file_exists($file) ? require $file : [];
+    }
+
+    if ($dbOverrides === null) {
+        $dbOverrides = [];
+        try {
+            $rows = db()->query('SELECT lang_key, en_text FROM translations')->fetchAll();
+            foreach ($rows as $r) {
+                $dbOverrides[$r['lang_key']] = $r;
+            }
+        } catch (Throwable $e) {
+        }
+    }
+
+    $text = null;
+    if (isset($dbOverrides[$key]) && !empty($dbOverrides[$key]['en_text'])) {
+        $text = $dbOverrides[$key]['en_text'];
+    }
+    if ($text === null) {
+        $text = $dicts['en'][$key] ?? $key;
+    }
+
+    foreach ($replace as $k => $v) {
+        $text = str_replace(':' . $k, (string)$v, $text);
+    }
+    return $text;
+}

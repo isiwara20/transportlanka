@@ -1,0 +1,480 @@
+/* =========================================================
+   TransportLanka Home — latest animated UI
+   Uses existing brand tokens from app.css (navy / teal / amber)
+   ========================================================= */
+
+.page-home {
+  overflow-x: hidden;
+}
+
+/* Reveal system */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="left"] { transform: translateX(-28px); }
+[data-reveal="right"] { transform: translateX(28px); }
+[data-reveal="zoom"] { transform: scale(0.94); }
+[data-reveal].is-inview {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero cinematic + motion */
+.page-home .tl-hero-carousel {
+  height: min(78vh, 680px);
+  min-height: 520px;
+  isolation: isolate;
+}
+.page-home .tl-hero-slide::before {
+  background:
+    linear-gradient(115deg, rgba(8, 24, 38, 0.92) 0%, rgba(16, 44, 67, 0.7) 45%, rgba(8, 24, 38, 0.35) 100%);
+}
+.page-home .tl-hero-slide::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 140px;
+  background: linear-gradient(to top, var(--tl-bg), transparent);
+  z-index: 2;
+  pointer-events: none;
+}
+.tl-hero-orbs {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tl-hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.35;
+  animation: tl-float 9s ease-in-out infinite;
+}
+.tl-hero-orb.o1 {
+  width: 280px; height: 280px;
+  background: var(--tl-teal);
+  top: 12%; left: 8%;
+}
+.tl-hero-orb.o2 {
+  width: 220px; height: 220px;
+  background: var(--tl-amber);
+  bottom: 18%; right: 12%;
+  animation-delay: -3s;
+}
+@keyframes tl-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(18px, -22px) scale(1.08); }
+}
+
+.page-home .tl-hero-badge {
+  animation: tl-fade-up 0.7s ease both;
+}
+.page-home .carousel-item.active .tl-hero-title {
+  animation: tl-fade-up 0.75s 0.08s ease both;
+}
+.page-home .carousel-item.active .tl-hero-subtitle {
+  animation: tl-fade-up 0.75s 0.16s ease both;
+}
+.page-home .carousel-item.active .tl-hero-copy .d-flex {
+  animation: tl-fade-up 0.75s 0.24s ease both;
+}
+@keyframes tl-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page-home .tl-hero-title {
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  max-width: 14ch;
+  background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.82));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+/* Shimmer only on homepage main content CTAs — never on header Sign In / Register */
+.page-home main .btn-tl-amber:not(.tl-nav-cta),
+.page-home main .btn-tl-teal:not(.tl-nav-cta),
+.page-home main .btn-tl-primary:not(.tl-nav-cta) {
+  position: relative;
+  overflow: hidden;
+}
+.page-home main .btn-tl-amber:not(.tl-nav-cta)::after,
+.page-home main .btn-tl-teal:not(.tl-nav-cta)::after,
+.page-home main .btn-tl-primary:not(.tl-nav-cta)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.28) 45%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+.page-home main .btn-tl-amber:not(.tl-nav-cta):hover::after,
+.page-home main .btn-tl-teal:not(.tl-nav-cta):hover::after,
+.page-home main .btn-tl-primary:not(.tl-nav-cta):hover::after {
+  transform: translateX(120%);
+}
+.page-home .tl-header .btn-tl-amber::after,
+.page-home .tl-header .btn-tl-teal::after,
+.page-home .tl-header .btn-tl-primary::after,
+.page-home .tl-nav-drawer .btn-tl-amber::after,
+.page-home .tl-nav-drawer .btn-tl-teal::after,
+.page-home .tl-nav-drawer .btn-tl-primary::after {
+  content: none !important;
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Search dock */
+.page-home .tl-home-search-wrap {
+  margin-top: -4.25rem;
+}
+.page-home .tl-search-box {
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,0.55);
+  box-shadow:
+    0 10px 30px rgba(16, 44, 67, 0.08),
+    0 30px 70px rgba(10, 29, 46, 0.18);
+  animation: tl-dock-in 0.85s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes tl-dock-in {
+  from { opacity: 0; transform: translateY(36px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.page-home .tl-search-tabs {
+  gap: 0.25rem;
+}
+.page-home .tl-search-tabs .nav-link {
+  transition: transform 0.2s, background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.page-home .tl-search-tabs .nav-link:hover {
+  transform: translateY(-1px);
+}
+.page-home .tl-search-tabs .nav-link.active {
+  transform: translateY(-1px);
+}
+.page-home .quick-route-chip {
+  transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
+}
+.page-home .quick-route-chip:hover {
+  transform: translateY(-2px);
+}
+
+/* Marquee services strip */
+.tl-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  margin: 1.25rem 0 0.5rem;
+}
+.tl-marquee-track {
+  display: flex;
+  gap: 0.75rem;
+  width: max-content;
+  animation: tl-marquee 28s linear infinite;
+}
+.tl-marquee-track:hover { animation-play-state: paused; }
+.tl-marquee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  color: var(--tl-text);
+  font-size: 0.84rem;
+  font-weight: 650;
+  box-shadow: 0 4px 14px rgba(16, 44, 67, 0.05);
+}
+.tl-marquee-chip i { color: var(--tl-teal-dark); }
+@keyframes tl-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Trust proof bar */
+.page-home .tl-trust-bar {
+  position: relative;
+}
+.page-home .tl-trust-item {
+  transition: background 0.25s ease;
+  overflow: hidden;
+}
+.page-home .tl-trust-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.page-home .tl-trust-value {
+  background: linear-gradient(180deg, #fff 20%, #99F6E4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+@media (max-width: 767.98px) {
+  .page-home .tl-home-cat-grid .tl-bento-cat-icon {
+    min-height: 100%;
+  }
+  .page-home .tl-categories-section .tl-bento-cat::after {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: -60px;
+  }
+  .page-home .tl-categories-section .tl-bento-cat:hover::after {
+    transform: translateX(-50%) scale(1.35);
+  }
+  .page-home .tl-section-head .tl-link-arrow {
+    font-size: 0.82rem;
+  }
+  .page-home .tl-home-featured-grid .vehicle-img-wrap {
+    height: 180px;
+  }
+  .page-home .tl-home-featured-grid .badge.position-absolute {
+    max-width: calc(100% - 5.5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Categories — glass / lift */
+.page-home .tl-bento-cat {
+  position: relative;
+  overflow: hidden;
+}
+.page-home .tl-bento-cat::after {
+  content: '';
+  position: absolute;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  right: -40px; bottom: -50px;
+  background: rgba(53, 183, 169, 0.1);
+  transition: transform 0.4s ease;
+}
+.page-home .tl-bento-cat:hover::after {
+  transform: scale(1.35);
+}
+.page-home .tl-bento-cat-icon .tl-cat-tile {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Destinations */
+.page-home .tl-dest-card {
+  min-height: 220px;
+  background: #102C43;
+}
+.page-home .tl-dest-bg {
+  transform: scale(1.04);
+  transition: transform 0.55s ease;
+}
+.page-home .tl-dest-card:hover .tl-dest-bg {
+  transform: scale(1.12);
+}
+@media (max-width: 767.98px) {
+  .page-home .tl-dest-card {
+    min-height: 180px;
+    padding: 0.95rem;
+  }
+  .page-home .tl-dest-card h6 {
+    font-size: 0.92rem;
+  }
+  .page-home .tl-popular-chips,
+  .page-home .tl-market-quick {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.15rem;
+    margin-bottom: 1rem;
+  }
+  .page-home .tl-popular-chips::-webkit-scrollbar,
+  .page-home .tl-market-quick::-webkit-scrollbar {
+    display: none;
+  }
+  .page-home .tl-popular-chip,
+  .page-home .tl-market-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+/* Featured vehicles */
+.page-home .tl-card.tl-card-hover {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.page-home .tl-card.tl-card-hover:hover {
+  transform: translateY(-8px);
+}
+.page-home .vehicle-img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(to top, rgba(16,44,67,0.35), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.page-home .tl-card-hover:hover .vehicle-img-wrap::after { opacity: 1; }
+
+/* Routes */
+.page-home .tl-route-row {
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.page-home .tl-route-row:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(16, 44, 67, 0.1);
+}
+.page-home .tl-promo-ticket {
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+.page-home .tl-promo-ticket:hover {
+  box-shadow: 0 10px 24px rgba(16, 44, 67, 0.08);
+}
+.page-home .tl-supplier-row {
+  transition: background 0.2s ease, padding-left 0.25s ease;
+}
+.page-home .tl-supplier-row:hover {
+  padding-left: 1.15rem;
+}
+
+/* Workflow rail motion */
+.page-home .tl-workflow-rail::before {
+  transform-origin: top center;
+  animation: tl-rail-draw 1.2s ease-out both;
+}
+@keyframes tl-rail-draw {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 0.45; }
+}
+.page-home .tl-workflow-step .tl-workflow-icon {
+  transition: transform 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+}
+.page-home .tl-workflow-step:hover .tl-workflow-icon {
+  box-shadow: 0 12px 24px rgba(40, 153, 141, 0.28);
+}
+.page-home .tl-workflow-title {
+  transition: color 0.25s ease;
+}
+.page-home .tl-workflow-step:hover .tl-workflow-title {
+  color: var(--tl-teal-dark);
+}
+
+/* Quotes */
+.page-home .tl-quote-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.page-home .tl-quote-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px rgba(16, 44, 67, 0.12);
+}
+.page-home .tl-quote-mark {
+  transition: transform 0.4s ease, color 0.4s ease;
+}
+.page-home .tl-quote-card:hover .tl-quote-mark {
+  transform: scale(1.08);
+  color: rgba(53, 183, 169, 0.35);
+}
+
+/* Partner pathways */
+.page-home .tl-partner-path {
+  transition: background 0.3s ease;
+}
+.page-home .tl-partner-path-fleet:hover {
+  background: linear-gradient(180deg, rgba(16, 44, 67, 0.06), transparent 60%);
+}
+.page-home .tl-partner-path-agency:hover {
+  background: linear-gradient(180deg, rgba(53, 183, 169, 0.1), transparent 60%);
+}
+.page-home .tl-partner-cta {
+  transition: transform 0.25s ease;
+}
+.page-home .tl-partner-path:hover .tl-partner-cta {
+  transform: translateX(3px);
+}
+
+/* Section spacing rhythm */
+.page-home .tl-home-section {
+  padding: 3.75rem 0;
+}
+.page-home .tl-home-band {
+  position: relative;
+  overflow: hidden;
+}
+.page-home .tl-section-title {
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 991.98px) {
+  .page-home .tl-hero-carousel {
+    height: 540px;
+    min-height: 460px;
+  }
+  .page-home .tl-hero-title {
+    max-width: none;
+    font-size: clamp(1.85rem, 4vw, 2.6rem);
+  }
+}
+@media (max-width: 767.98px) {
+  .page-home .tl-hero-carousel {
+    height: auto;
+    min-height: 460px;
+  }
+  .page-home .tl-hero-slide::after {
+    height: 70px;
+  }
+  .page-home .tl-hero-title {
+    max-width: none;
+    font-size: clamp(1.45rem, 6.5vw, 1.9rem);
+    -webkit-text-fill-color: #fff;
+    color: #fff;
+    background: none;
+    text-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .page-home .tl-hero-subtitle {
+    color: rgba(255, 255, 255, 0.88) !important;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  .page-home .tl-hero-orbs { display: none; }
+  .page-home .tl-home-search-wrap {
+    margin-top: -0.85rem;
+    position: relative;
+    z-index: 10;
+  }
+  .page-home .tl-home-section { padding: 2.5rem 0; }
+  .page-home .tl-home-trust {
+    padding-top: 0.75rem;
+  }
+}
+@media (max-width: 479.98px) {
+  .page-home .tl-hero-carousel,
+  .page-home .tl-hero-carousel .carousel-inner,
+  .page-home .tl-hero-carousel .carousel-item,
+  .page-home .tl-hero-slide {
+    min-height: 440px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .page-home .tl-search-box,
+  .page-home .carousel-item.active .tl-hero-title,
+  .page-home .carousel-item.active .tl-hero-subtitle,
+  .page-home .carousel-item.active .tl-hero-copy .d-flex,
+  .page-home .tl-hero-badge,
+  .tl-marquee-track,
+  .tl-hero-orb,
+  .page-home .tl-workflow-rail::before {
+    animation: none !important;
+    transition: none !important;
+    opacity: 0.45 !important;
+    transform: none !important;
+  }
+}
