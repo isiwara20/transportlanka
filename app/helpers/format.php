@@ -22,9 +22,55 @@ function redirect(string $path): never
     exit;
 }
 
+function tl_supported_currencies(): array
+{
+    // Reference conversion rates relative to 1 LKR (display-only; DB & checkout stay in LKR)
+    return [
+        'LKR' => ['label' => 'LKR — Sri Lankan Rupee', 'symbol' => 'LKR ', 'rate' => 1.0],
+        'USD' => ['label' => 'USD — US Dollar',        'symbol' => '$',    'rate' => 0.00333],
+        'EUR' => ['label' => 'EUR — Euro',             'symbol' => '€',    'rate' => 0.00308],
+        'GBP' => ['label' => 'GBP — British Pound',    'symbol' => '£',    'rate' => 0.00263],
+        'INR' => ['label' => 'INR — Indian Rupee',     'symbol' => '₹',    'rate' => 0.281],
+        'AUD' => ['label' => 'AUD — Australian Dollar','symbol' => 'A$',   'rate' => 0.00512],
+        'CNY' => ['label' => 'CNY — Chinese Yuan',     'symbol' => '¥',    'rate' => 0.0241],
+        'RUB' => ['label' => 'RUB — Russian Ruble',    'symbol' => '₽',    'rate' => 0.305],
+        'CAD' => ['label' => 'CAD — Canadian Dollar',  'symbol' => 'C$',   'rate' => 0.00462],
+        'AED' => ['label' => 'AED — UAE Dirham',       'symbol' => 'AED ', 'rate' => 0.01223],
+    ];
+}
+
+function current_currency(): string
+{
+    $list = tl_supported_currencies();
+    $code = strtoupper((string)($_SESSION['currency'] ?? $_COOKIE['tl_currency'] ?? 'LKR'));
+    return isset($list[$code]) ? $code : 'LKR';
+}
+
+function handle_currency_switch(): void
+{
+    $list = tl_supported_currencies();
+    if (!empty($_GET['currency'])) {
+        $code = strtoupper((string)$_GET['currency']);
+        if (isset($list[$code])) {
+            $_SESSION['currency'] = $code;
+            setcookie('tl_currency', $code, [
+                'expires' => time() + 86400 * 365,
+                'path' => '/',
+                'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                'httponly' => false,
+                'samesite' => 'Lax',
+            ]);
+        }
+    }
+}
+
 function format_lkr(float|int|string $amount): string
 {
-    return 'LKR ' . number_format((float)$amount, 2, '.', ',');
+    $currencies = tl_supported_currencies();
+    $code = current_currency();
+    $cfg = $currencies[$code] ?? $currencies['LKR'];
+    $converted = (float)$amount * (float)$cfg['rate'];
+    return $cfg['symbol'] . number_format($converted, 2, '.', ',');
 }
 
 function format_dt(?string $datetime, string $format = 'd M Y, h:i A'): string

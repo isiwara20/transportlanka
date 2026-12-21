@@ -320,19 +320,16 @@ $heroClipSeconds = 7;
 <!-- SEARCH DOCK -->
 <div class="container tl-home-search-wrap">
     <div class="tl-search-box">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <ul class="nav nav-pills tl-search-tabs gap-2" id="heroSearchTabs" role="tablist">
-                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabSelfDrive" type="button"><i class="fa-solid fa-key me-1"></i><?= e(__('tab.self_drive')) ?></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabWithDriver" type="button"><i class="fa-solid fa-user-tie me-1"></i><?= e(__('tab.with_driver')) ?></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabAirport" type="button"><i class="fa-solid fa-plane-arrival me-1"></i><?= e(__('tab.airport')) ?></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabSharedSeats" type="button"><i class="fa-solid fa-chair me-1"></i><?= e(__('tab.shared_seats')) ?></button></li>
+        <div class="mb-3">
+            <ul class="nav nav-pills tl-search-tabs gap-2 flex-wrap" id="heroSearchTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabSelfDrive" type="button"><i class="fa-solid fa-key me-1"></i>Self Drive</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabWithDriver" type="button"><i class="fa-solid fa-user-tie me-1"></i>With Driver</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabAirport" type="button"><i class="fa-solid fa-plane-arrival me-1"></i>Airport Transfer</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabWedding" type="button"><i class="fa-solid fa-heart me-1"></i>Wedding</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabSharedSeats" type="button"><i class="fa-solid fa-chair me-1"></i>Shared Seats</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRecovery" type="button"><i class="fa-solid fa-truck-pickup me-1"></i>Recovery</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabDelivery" type="button"><i class="fa-solid fa-truck me-1"></i>Delivery</button></li>
             </ul>
-            <div class="d-none d-xl-flex align-items-center gap-2">
-                <span class="small text-muted">Popular:</span>
-                <a href="<?= e(url('airport-transfers.php?airport=BIA&destination=Colombo&location=Colombo')) ?>" class="quick-route-chip">BIA &rarr; Colombo</a>
-                <a href="<?= e(url('shared-routes.php?origin=Colombo&destination=Kandy')) ?>" class="quick-route-chip">Colombo &rarr; Kandy</a>
-                <a href="<?= e(url('self-drive.php?location=Galle')) ?>" class="quick-route-chip">Galle Coast</a>
-            </div>
         </div>
 
         <div class="tab-content">
@@ -341,6 +338,10 @@ $heroClipSeconds = 7;
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold"><i class="fa-solid fa-location-dot text-info me-1"></i><?= e(__('search.pickup')) ?></label>
                         <input type="text" name="location" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Colombo, Kandy, Negombo..." value="Colombo" required>
+                    </div>
+                    <div class="col-md-3 d-none tl-diff-drop-wrap">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-flag-checkered text-warning me-1"></i>Drop Location</label>
+                        <input type="text" name="dropoff" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Drop-off city or address">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold"><i class="fa-regular fa-calendar me-1 text-info"></i><?= e(__('search.pickup_date')) ?></label>
@@ -353,16 +354,22 @@ $heroClipSeconds = 7;
                     <div class="col-md-3">
                         <button type="submit" class="btn btn-tl-teal w-100 py-2 fw-bold"><i class="fa-solid fa-magnifying-glass me-1"></i><?= e(__('search.btn')) ?></button>
                     </div>
+                    <div class="col-12 pt-0">
+                        <div class="form-check">
+                            <input class="form-check-input tl-diff-drop-toggle" type="checkbox" id="diffDropSelfDrive">
+                            <label class="form-check-label small text-muted" for="diffDropSelfDrive">Different drop location</label>
+                        </div>
+                    </div>
                 </form>
             </div>
             <div class="tab-pane fade" id="tabWithDriver">
                 <form action="<?= e(url('with-driver.php')) ?>" method="GET" class="row g-3 align-items-end" data-tl-search="with_driver">
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold"><?= e(__('search.pickup')) ?></label>
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-location-dot text-info me-1"></i><?= e(__('search.pickup')) ?></label>
                         <input type="text" name="location" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Colombo / Galle / Kandy" value="Colombo" required>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-semibold"><?= e(__('search.dropoff')) ?></label>
+                    <div class="col-md-3 d-none tl-diff-drop-wrap">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-flag-checkered text-warning me-1"></i>Drop Location</label>
                         <input type="text" name="dropoff" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Ella, Sigiriya, Yala...">
                     </div>
                     <div class="col-md-2">
@@ -375,6 +382,12 @@ $heroClipSeconds = 7;
                     </div>
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-tl-primary w-100 py-2 fw-bold">Find Fleet</button>
+                    </div>
+                    <div class="col-12 pt-0">
+                        <div class="form-check">
+                            <input class="form-check-input tl-diff-drop-toggle" type="checkbox" id="diffDropDriver">
+                            <label class="form-check-label small text-muted" for="diffDropDriver">Different drop location</label>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -401,6 +414,31 @@ $heroClipSeconds = 7;
                     </div>
                 </form>
             </div>
+            <div class="tab-pane fade" id="tabWedding">
+                <form action="<?= e(url('wedding-vip.php')) ?>" method="GET" class="row g-3 align-items-end" data-tl-search="wedding">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-location-dot text-info me-1"></i><?= e(__('search.pickup')) ?></label>
+                        <input type="text" name="location" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Colombo, Kandy, Galle..." value="Colombo" required>
+                    </div>
+                    <div class="col-md-3 d-none tl-diff-drop-wrap">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-flag-checkered text-warning me-1"></i>Drop Location</label>
+                        <input type="text" name="dropoff" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Hotel / Reception venue">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Event Date &amp; Time</label>
+                        <input type="datetime-local" name="start" class="form-control tl-field" value="<?= date('Y-m-d\T09:00', strtotime('+7 days')) ?>">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-tl-teal w-100 py-2 fw-bold"><i class="fa-solid fa-heart me-1"></i>Browse Bridal Fleet</button>
+                    </div>
+                    <div class="col-12 pt-0">
+                        <div class="form-check">
+                            <input class="form-check-input tl-diff-drop-toggle" type="checkbox" id="diffDropWedding">
+                            <label class="form-check-label small text-muted" for="diffDropWedding">Different drop location</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
             <div class="tab-pane fade" id="tabSharedSeats">
                 <form action="<?= e(url('shared-routes.php')) ?>" method="GET" class="row g-3 align-items-end" data-tl-search="shared">
                     <div class="col-md-3">
@@ -420,7 +458,74 @@ $heroClipSeconds = 7;
                     </div>
                 </form>
             </div>
+            <div class="tab-pane fade" id="tabRecovery">
+                <form action="<?= e(url('self-drive.php')) ?>" method="GET" class="row g-3 align-items-end" data-tl-search="recovery">
+                    <input type="hidden" name="category" value="13">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-location-dot text-info me-1"></i><?= e(__('search.pickup')) ?></label>
+                        <input type="text" name="location" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Breakdown location..." required>
+                    </div>
+                    <div class="col-md-3 d-none tl-diff-drop-wrap">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-flag-checkered text-warning me-1"></i>Drop Location</label>
+                        <input type="text" name="dropoff" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Service center / home">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Dispatch Time</label>
+                        <input type="datetime-local" name="start" class="form-control tl-field" value="<?= date('Y-m-d\TH:i') ?>">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-tl-amber w-100 py-2 fw-bold"><i class="fa-solid fa-truck-pickup me-1"></i>Find Recovery Truck</button>
+                    </div>
+                    <div class="col-12 pt-0">
+                        <div class="form-check">
+                            <input class="form-check-input tl-diff-drop-toggle" type="checkbox" id="diffDropRecovery">
+                            <label class="form-check-label small text-muted" for="diffDropRecovery">Different drop location</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="tab-pane fade" id="tabDelivery">
+                <form action="<?= e(url('self-drive.php')) ?>" method="GET" class="row g-3 align-items-end" data-tl-search="delivery">
+                    <input type="hidden" name="category" value="12">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-location-dot text-info me-1"></i><?= e(__('search.pickup')) ?></label>
+                        <input type="text" name="location" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Cargo pickup city..." required>
+                    </div>
+                    <div class="col-md-3 d-none tl-diff-drop-wrap">
+                        <label class="form-label small fw-semibold"><i class="fa-solid fa-flag-checkered text-warning me-1"></i>Drop Location</label>
+                        <input type="text" name="dropoff" class="form-control tl-field" data-tl-suggest autocomplete="off" placeholder="Delivery destination">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Pickup Date &amp; Time</label>
+                        <input type="datetime-local" name="start" class="form-control tl-field" value="<?= date('Y-m-d\T09:00', strtotime('+1 day')) ?>">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-tl-primary w-100 py-2 fw-bold"><i class="fa-solid fa-truck me-1"></i>Find Delivery Truck</button>
+                    </div>
+                    <div class="col-12 pt-0">
+                        <div class="form-check">
+                            <input class="form-check-input tl-diff-drop-toggle" type="checkbox" id="diffDropDelivery">
+                            <label class="form-check-label small text-muted" for="diffDropDelivery">Different drop location</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
+        <script>
+        document.addEventListener('change', function (e) {
+            if (!e.target.classList || !e.target.classList.contains('tl-diff-drop-toggle')) return;
+            var form = e.target.closest('form');
+            if (!form) return;
+            var wrap = form.querySelector('.tl-diff-drop-wrap');
+            if (!wrap) return;
+            wrap.classList.toggle('d-none', !e.target.checked);
+            var input = wrap.querySelector('input');
+            if (input) {
+                input.required = e.target.checked;
+                if (e.target.checked) input.focus();
+            }
+        });
+        </script>
     </div>
 </div>
 

@@ -1,7 +1,23 @@
 (function () {
   'use strict';
 
-  var SUPPORTED = { en: true, si: true, ta: true };
+  var SUPPORTED = {
+    'en': 'en',
+    'si': 'si',
+    'ta': 'ta',
+    'hi': 'hi',
+    'zh-cn': 'zh-CN',
+    'de': 'de',
+    'ru': 'ru',
+    'fr': 'fr',
+    'ar': 'ar',
+    'ja': 'ja'
+  };
+
+  function normalizeLang(lang) {
+    var key = String(lang || 'en').toLowerCase();
+    return SUPPORTED[key] || 'en';
+  }
 
   function cookieExtras() {
     var secure = location.protocol === 'https:' ? '; Secure' : '';
@@ -79,13 +95,11 @@
   function preferredLang() {
     var fromBody = (document.body && document.body.getAttribute('data-tl-lang')) || '';
     var fromCookie = readCookie('tl_lang');
-    var lang = (fromBody || fromCookie || 'en').toLowerCase();
-    return SUPPORTED[lang] ? lang : 'en';
+    return normalizeLang(fromBody || fromCookie || 'en');
   }
 
   function setGoogleLang(lang) {
-    lang = (lang || 'en').toLowerCase();
-    if (!SUPPORTED[lang]) lang = 'en';
+    lang = normalizeLang(lang);
     writeCookie('tl_lang', lang, 365);
     if (lang === 'en') {
       clearGoogTrans();
@@ -139,8 +153,7 @@
   }
 
   window.tlSetLanguage = function (lang) {
-    lang = (lang || 'en').toLowerCase();
-    if (!SUPPORTED[lang]) lang = 'en';
+    lang = normalizeLang(lang);
     setGoogleLang(lang);
     if (lang === 'en') {
       // Extra clear pass — mobile Safari often keeps a domain googtrans otherwise
@@ -162,7 +175,7 @@
 
     new google.translate.TranslateElement({
       pageLanguage: 'en',
-      includedLanguages: 'en,si,ta',
+      includedLanguages: 'en,si,ta,hi,zh-CN,de,ru,fr,ar,ja',
       autoDisplay: false,
       multilanguagePage: false
     }, 'google_translate_element');

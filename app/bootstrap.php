@@ -13,6 +13,7 @@ require_once __DIR__ . '/helpers/site_contact.php';
 
 start_secure_session();
 handle_lang_switch();
+handle_currency_switch();
 ensure_site_contact_settings();
 
 // Auto-load services on demand

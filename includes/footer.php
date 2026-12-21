@@ -125,7 +125,7 @@
 <?php if (!empty($extraJs) && is_array($extraJs)): foreach ($extraJs as $jsFile): ?>
 <script defer src="<?= e(asset($jsFile)) ?>"></script>
 <?php endforeach; endif; ?>
-<?php if (in_array(current_lang(), ['si', 'ta'], true)): ?>
+<?php if (current_lang() !== 'en'): ?>
 <script>
 (function () {
   /* Only load GT for SI/TA. Loading it on EN re-applies a leftover googtrans cookie (SI/TA→EN break on mobile). */
@@ -153,5 +153,49 @@
 })();
 </script>
 <?php endif; ?>
+<div class="modal fade" id="tlRegisterModal" tabindex="-1" aria-labelledby="tlRegisterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0 px-4 pt-4">
+                <div>
+                    <h4 class="modal-title fw-bold mb-1" id="tlRegisterModalLabel">Create Your Account</h4>
+                    <p class="small text-muted mb-0">Select how you would like to join TransportLanka.com</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="<?= e(url('register.php?role=customer')) ?>" class="tl-card tl-card-hover p-4 h-100 d-flex flex-column align-items-center text-center text-decoration-none text-dark">
+                            <div class="kpi-icon bg-info bg-opacity-10 text-info mb-3" style="width:56px;height:56px;font-size:1.4rem;">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Customer</h6>
+                            <p class="small text-muted mb-0">Book vehicles, airport transfers &amp; shared-route seats.</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="<?= e(url('register.php?role=supplier')) ?>" class="tl-card tl-card-hover p-4 h-100 d-flex flex-column align-items-center text-center text-decoration-none text-dark">
+                            <div class="kpi-icon bg-success bg-opacity-10 text-success mb-3" style="width:56px;height:56px;font-size:1.4rem;">
+                                <i class="fa-solid fa-car-side"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Vehicle Supplier</h6>
+                            <p class="small text-muted mb-0">List your fleet, claim jobs &amp; publish shared routes.</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="<?= e(url('register.php?role=agency')) ?>" class="tl-card tl-card-hover p-4 h-100 d-flex flex-column align-items-center text-center text-decoration-none text-dark">
+                            <div class="kpi-icon bg-warning bg-opacity-10 text-warning mb-3" style="width:56px;height:56px;font-size:1.4rem;">
+                                <i class="fa-solid fa-hotel"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Agency Partnership</h6>
+                            <p class="small text-muted mb-0">Submit hotel &amp; travel agency hires and earn commissions.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </html>

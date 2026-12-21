@@ -1,10 +1,27 @@
 <?php
 declare(strict_types=1);
 
+function tl_supported_languages(): array
+{
+    return [
+        'en'    => 'English (EN)',
+        'si'    => 'සිංහල (SI)',
+        'ta'    => 'தமிழ் (TA)',
+        'hi'    => 'हिन्दी (HI)',
+        'zh-CN' => '中文 (ZH)',
+        'de'    => 'Deutsch (DE)',
+        'ru'    => 'Русский (RU)',
+        'fr'    => 'Français (FR)',
+        'ar'    => 'العربية (AR)',
+        'ja'    => '日本語 (JA)',
+    ];
+}
+
 function current_lang(): string
 {
-    $lang = $_SESSION['lang'] ?? $_COOKIE['tl_lang'] ?? 'en';
-    return in_array($lang, ['en', 'si', 'ta'], true) ? $lang : 'en';
+    $allowed = array_keys(tl_supported_languages());
+    $lang = (string)($_SESSION['lang'] ?? $_COOKIE['tl_lang'] ?? 'en');
+    return in_array($lang, $allowed, true) ? $lang : 'en';
 }
 
 function tl_expire_cookie(string $name, string $domain = ''): void
@@ -24,8 +41,9 @@ function tl_expire_cookie(string $name, string $domain = ''): void
 
 function handle_lang_switch(): void
 {
-    if (!empty($_GET['lang']) && in_array($_GET['lang'], ['en', 'si', 'ta'], true)) {
-        $lang = $_GET['lang'];
+    $allowed = array_keys(tl_supported_languages());
+    if (!empty($_GET['lang']) && in_array((string)$_GET['lang'], $allowed, true)) {
+        $lang = (string)$_GET['lang'];
         $_SESSION['lang'] = $lang;
         setcookie('tl_lang', $lang, [
             'expires' => time() + 86400 * 365,
@@ -58,7 +76,7 @@ function handle_lang_switch(): void
                 'samesite' => 'Lax',
             ]);
         }
-        if (!empty($_SESSION['user_id'])) {
+        if (!empty($_SESSION['user_id']) && in_array($lang, ['en', 'si', 'ta'], true)) {
             try {
                 db()->prepare('UPDATE users SET preferred_lang = ? WHERE id = ?')->execute([$lang, $_SESSION['user_id']]);
             } catch (Throwable $e) {

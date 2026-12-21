@@ -10,25 +10,15 @@ $dropdownAttrs = $navDropdownAutoClose
     : '';
 ?>
 <ul class="navbar-nav tl-nav-links mx-lg-auto">
-    <li class="nav-item"><a class="nav-link <?= $navActive('self-drive.php') ?>" href="<?= e(url('self-drive.php')) ?>"><?= e(__('nav.self_drive')) ?></a></li>
-    <li class="nav-item"><a class="nav-link <?= $navActive('with-driver.php') ?>" href="<?= e(url('with-driver.php')) ?>"><?= e(__('nav.with_driver')) ?></a></li>
-    <li class="nav-item"><a class="nav-link <?= $navActive('airport-transfers.php') ?>" href="<?= e(url('airport-transfers.php')) ?>"><?= e(__('nav.airport')) ?></a></li>
-    <li class="nav-item"><a class="nav-link <?= $navActive('shared-routes.php') ?>" href="<?= e(url('shared-routes.php')) ?>"><?= e(__('nav.shared_routes')) ?></a></li>
-    <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"<?= $dropdownAttrs ?> aria-expanded="false"><?= e(__('nav.more')) ?></a>
-        <ul class="dropdown-menu tl-dropdown shadow-lg border-0">
-            <li><a class="dropdown-item" href="<?= e(url('tours.php')) ?>"><i class="fa-solid fa-map-location-dot"></i><?= e(__('nav.tours')) ?></a></li>
-            <li><a class="dropdown-item" href="<?= e(url('wedding-vip.php')) ?>"><i class="fa-solid fa-heart"></i><?= e(__('nav.wedding')) ?></a></li>
-            <li><a class="dropdown-item" href="<?= e(url('corporate-rentals.php')) ?>"><i class="fa-solid fa-building"></i><?= e(__('nav.corporate')) ?></a></li>
-            <li><a class="dropdown-item" href="<?= e(url('long-term.php')) ?>"><i class="fa-solid fa-calendar-check"></i><?= e(__('nav.long_term')) ?></a></li>
-            <li><a class="dropdown-item" href="<?= e(url('categories.php')) ?>"><i class="fa-solid fa-layer-group"></i><?= e(__('nav.categories')) ?></a></li>
-            <li><a class="dropdown-item" href="<?= e(url('offers.php')) ?>"><i class="fa-solid fa-tags"></i><?= e(__('nav.offers')) ?></a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?= e(url('become-supplier.php')) ?>"><i class="fa-solid fa-car-side"></i><?= e(__('nav.become_supplier')) ?></a></li>
-            <li><a class="dropdown-item" href="<?= e(url('agency-registration.php')) ?>"><i class="fa-solid fa-hotel"></i><?= e(__('nav.agency_reg')) ?></a></li>
-            <li><a class="dropdown-item" href="<?= e(url('support.php')) ?>"><i class="fa-solid fa-headset"></i><?= e(__('nav.support')) ?></a></li>
-        </ul>
-    </li>
+    <li class="nav-item"><a class="nav-link <?= ($currentPath === '/' || str_ends_with(strtok($currentPath, '?'), '/index.php') || str_ends_with(strtok($currentPath, '?'), '/transportlanka/')) ? 'active' : '' ?>" href="<?= e(url()) ?>"><?= e(__('nav.home')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('about.php') ?>" href="<?= e(url('about.php')) ?>"><?= e(__('nav.about')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('categories.php') ?>" href="<?= e(url('categories.php')) ?>"><?= e(__('nav.categories')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('corporate-rentals.php') ?>" href="<?= e(url('corporate-rentals.php')) ?>"><?= e(__('nav.corporate')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('tours.php') ?>" href="<?= e(url('tours.php')) ?>"><?= e(__('nav.tours')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('offers.php') ?>" href="<?= e(url('offers.php')) ?>"><?= e(__('nav.offers')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('become-supplier.php') ?>" href="<?= e(url('become-supplier.php')) ?>"><?= e(__('nav.become_supplier')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('agency-registration.php') ?>" href="<?= e(url('agency-registration.php')) ?>"><?= e(__('nav.agency_reg')) ?></a></li>
+    <li class="nav-item"><a class="nav-link <?= $navActive('support.php') ?>" href="<?= e(url('support.php')) ?>"><?= e(__('nav.support')) ?></a></li>
 </ul>
 
 <div class="tl-navbar-actions">
@@ -39,9 +29,26 @@ $dropdownAttrs = $navDropdownAutoClose
                 <span><?= strtoupper(e($lang)) ?></span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end tl-dropdown notranslate">
-                <li><a class="dropdown-item <?= $lang==='en'?'active':'' ?>" href="<?= e($cleanUrl . $langPrefix . 'lang=en') ?>" data-tl-lang-switch="en">English (EN)</a></li>
-                <li><a class="dropdown-item <?= $lang==='si'?'active':'' ?>" href="<?= e($cleanUrl . $langPrefix . 'lang=si') ?>" data-tl-lang-switch="si">සිංහල (SI)</a></li>
-                <li><a class="dropdown-item <?= $lang==='ta'?'active':'' ?>" href="<?= e($cleanUrl . $langPrefix . 'lang=ta') ?>" data-tl-lang-switch="ta">தமிழ் (TA)</a></li>
+                <?php foreach (tl_supported_languages() as $code => $label): ?>
+                <li><a class="dropdown-item <?= $lang === $code ? 'active' : '' ?>" href="<?= e($cleanUrl . $langPrefix . 'lang=' . urlencode($code)) ?>" data-tl-lang-switch="<?= e($code) ?>"><?= e($label) ?></a></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+
+        <div class="dropdown">
+            <button class="tl-util-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Currency">
+                <i class="fa-solid fa-coins"></i>
+                <span><?= e(current_currency()) ?></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end tl-dropdown notranslate">
+                <?php
+                $curClean = preg_replace('/([?&])currency=[^&]*(&|$)/', '$1', $cleanUrl);
+                $curClean = rtrim((string)$curClean, '?&');
+                $curPrefix = str_contains($curClean, '?') ? '&' : '?';
+                $activeCur = current_currency();
+                foreach (tl_supported_currencies() as $curCode => $curCfg): ?>
+                <li><a class="dropdown-item <?= $activeCur === $curCode ? 'active' : '' ?>" href="<?= e($curClean . $curPrefix . 'currency=' . urlencode($curCode)) ?>"><?= e($curCfg['label']) ?></a></li>
+                <?php endforeach; ?>
             </ul>
         </div>
 
@@ -66,7 +73,7 @@ $dropdownAttrs = $navDropdownAutoClose
             </a>
         <?php else: ?>
             <a href="<?= e(url('login.php')) ?>" class="tl-text-link"><?= e(__('nav.login')) ?></a>
-            <a href="<?= e(url('register.php')) ?>" class="btn btn-tl-amber tl-nav-cta"><?= e(__('nav.register')) ?></a>
+            <a href="<?= e(url('register.php')) ?>" class="btn btn-tl-amber tl-nav-cta" data-bs-toggle="modal" data-bs-target="#tlRegisterModal"><?= e(__('nav.register')) ?></a>
         <?php endif; ?>
     </div>
 </div>
